@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Jogja - Panduan Wisata Terlengkap</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        nav {
+            background: rgba(139, 69, 19, 0.95);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        nav h1 {
+            color: #f4e4c1;
+            font-size: 1.8rem;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: #f4e4c1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #fff;
+        }
+
+        /* Jumbotron with Carousel */
+        .jumbotron {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+            margin-top: 60px;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+        }
+
+        .slide1 {
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1605640840605-14ac1855827b?w=1600&q=80') center/cover;
+        }
+
+        .slide2 {
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1580837119756-563d608dd119?w=1600&q=80') center/cover;
+        }
+
+        .slide3 {
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1600&q=80') center/cover;
+        }
+
+        .jumbotron-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            z-index: 2;
+            width: 90%;
+        }
+
+        .jumbotron-content h2 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .jumbotron-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cta-button {
+            background: #d2691e;
+            color: white;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(210, 105, 30, 0.4);
+            animation: fadeInUp 1.4s ease-out;
+        }
+
+        .cta-button:hover {
+            background: #a0522d;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(210, 105, 30, 0.6);
+        }
+
+        /* Weather Info */
+        .weather-info {
+            background: linear-gradient(135deg, #2c5f87 0%, #1a3a52 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .weather-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .weather-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .weather-box h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .weather-box p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .weather-icon {
+            font-size: 2rem;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            background: url('https://images.unsplash.com/photo-1604357209793-fca5dca89f97?w=1600&q=80') fixed center/cover;
+            background-blend-mode: overlay;
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #8b4513;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: #d2691e;
+            margin: 1rem auto;
+        }
+
+        /* Destinations Grid */
+        .destinations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .destination-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .destination-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .destination-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .destination-info {
+            padding: 1.5rem;
+        }
+
+        .destination-info h3 {
+            color: #8b4513;
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .destination-info .category {
+            display: inline-block;
+            background: #f4e4c1;
+            color: #8b4513;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .destination-info p {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .destination-info .price {
+            color: #d2691e;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .destination-info .services {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+
+        .destination-info .location {
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        .add-to-itinerary {
+            background: #8b4513;
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+            font-size: 1rem;
+        }
+
+        .add-to-itinerary:hover {
+            background: #a0522d;
+        }
+
+        .add-to-itinerary.added {
+            background: #228b22;
+        }
+
+        /* Do's and Don'ts */
+        .dos-donts {
+            background: linear-gradient(rgba(139, 69, 19, 0.05), rgba(139, 69, 19, 0.05)), url('https://images.unsplash.com/photo-1528127269322-539801943592?w=1600&q=80') fixed center/cover;
+            padding: 4rem 2rem;
+        }
+
+        .dos-donts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dos-donts-column {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .dos-donts-column h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #8b4513;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dos-donts-column ul {
+            list-style: none;
+        }
+
+        .dos-donts-column li {
+            padding: 0.8rem 0;
+            padding-left: 2rem;
+            position: relative;
+            color: #555;
+        }
+
+        .dos-donts-column li::before {
+            position: absolute;
+            left: 0;
+            font-size: 1.5rem;
+        }
+
+        .dos li::before {
+            content: '✓';
+            color: #228b22;
+        }
+
+        .donts li::before {
+            content: '✗';
+            color: #dc143c;
+        }
+
+        /* Trip Planner */
+        .trip-planner {
+            background: linear-gradient(135deg, #8b4513 0%, #a0522d 100%);
+            color: white;
+            padding: 4rem 2rem;
+        }
+
+        .planner-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .planner-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .planner-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .itinerary-display {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .itinerary-display h3 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        #itineraryList {
+            list-style: none;
+            text-align: left;
+            max-width: 800px;
+            margin: 0 auto 2rem auto;
+        }
+
+        #itineraryList li {
+            background: rgba(255,255,255,0.2);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .itinerary-item-info {
+            flex: 1;
+        }
+
+        .itinerary-item-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .itinerary-item-price {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.3rem;
+        }
+
+        .remove-btn {
+            background: #dc143c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .remove-btn:hover {
+            background: #b22222;
+        }
+
+        .empty-message {
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .trip-summary {
+            background: rgba(255,255,255,0.15);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: left;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .trip-summary h4 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .route-suggestion {
+            background: rgba(255,255,255,0.15);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: left;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .route-suggestion h4 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .route-suggestion ol {
+            padding-left: 1.5rem;
+        }
+
+        .route-suggestion li {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+        }
+
+        .planner-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .planner-btn {
+            background: white;
+            color: #8b4513;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .planner-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .planner-btn.secondary {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        .planner-btn.secondary:hover {
+            background: white;
+            color: #8b4513;
+        }
+
+        .planner-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Footer */
+        footer {
+            background: #3e2723;
+            color: #f4e4c1;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .jumbotron-content h2 {
+                font-size: 2rem;
+            }
+
+            .jumbotron-content p {
+                font-size: 1rem;
+            }
+
+            .dos-donts-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            nav h1 {
+                font-size: 1.3rem;
+            }
+
+            .destinations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .planner-actions {
+                flex-direction: column;
+            }
+
+            .planner-btn {
+                width: 100%;
+            }
+
+            .weather-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <div class="container">
+            <h1>🏛️ Explore Jogja</h1>
+            <ul>
+                <li><a href="#destinations">Destinasi</a></li>
+                <li><a href="#guide">Panduan</a></li>
+                <li><a href="#planner">Trip Planner</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Jumbotron with Carousel -->
+    <section class="jumbotron">
+        <div class="carousel-container">
+            <div class="carousel-slide slide1 active"></div>
+            <div class="carousel-slide slide2"></div>
+            <div class="carousel-slide slide3"></div>
+        </div>
+        <div class="jumbotron-content">
+            <h2>Jelajahi Keindahan Jogja</h2>
+            <p>Destinasi Wisata Terbaik di Kota Istimewa</p>
+            <a href="#planner" class="cta-button">Buat Rencana Perjalananmu Sekarang</a>
+        </div>
+    </section>
+
+    <!-- Weather Info -->
+    <section class="weather-info">
+        <div class="weather-content" id="weatherContent">
+            <!-- Weather info will be loaded here by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Destinations Section -->
+    <section id="destinations" class="container">
+        <h2 class="section-title">Destinasi Populer</h2>
+        <div class="destinations-grid" id="destinationsGrid">
+            <!-- Destinations will be loaded here by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Do's and Don'ts Section -->
+    <section id="guide" class="dos-donts">
+        <h2 class="section-title">Panduan Wisata Jogja</h2>
+        <div class="dos-donts-grid">
+            <div class="dos-donts-column">
+                <h3>✓ DO's (Lakukan)</h3>
+                <ul class="dos">
+                    <li>Hormati budaya lokal dan adat istiadat Jawa</li>
+                    <li>Berpakaian sopan saat mengunjungi tempat ibadah dan keraton</li>
+                    <li>Coba kuliner khas seperti gudeg, bakpia, dan angkringan</li>
+                    <li>Gunakan transportasi umum atau sewa motor untuk mobilitas</li>
+                    <li>Tawar-menawar dengan sopan di pasar tradisional</li>
+                    <li>Datang pagi hari untuk menghindari keramaian di destinasi wisata</li>
+                    <li>Siapkan uang tunai, banyak tempat belum terima cashless</li>
+                    <li>Belajar beberapa kata dalam bahasa Jawa untuk berinteraksi</li>
+                </ul>
+            </div>
+            <div class="dos-donts-column">
+                <h3>✗ DON'T's (Jangan)</h3>
+                <ul class="donts">
+                    <li>Jangan membuang sampah sembarangan</li>
+                    <li>Jangan menyentuh atau naik ke candi dan benda bersejarah</li>
+                    <li>Jangan berbicara keras di area keraton dan museum</li>
+                    <li>Jangan mengambil foto tanpa izin di area tertentu</li>
+                    <li>Jangan lupa membawa jaket, Jogja bisa dingin di malam hari</li>
+                    <li>Jangan melewatkan kesempatan melihat sunrise/sunset di Candi</li>
+                    <li>Jangan hanya fokus ke Malioboro, eksplorasi lebih banyak!</li>
+                    <li>Jangan lupa cek jam operasional destinasi sebelum berkunjung</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trip Planner Section -->
+    <section id="planner" class="trip-planner">
+        <div class="planner-content">
+            <h2>Rencanakan Perjalananmu</h2>
+            <p>Pilih destinasi favoritmu dan buat itinerary perjalanan yang sempurna!</p>
+            
+            <div class="itinerary-display">
+                <h3>�
